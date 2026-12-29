@@ -6,44 +6,175 @@
 use console::Style;
 use miette::Severity;
 
-/// Styles of the parts of a report. The defaults are those of `miette`'s `fancy`.
+use crate::Role;
+
+/// Styles of the parts of a report.
+///
+/// The defaults are those of `miette`'s `fancy`. Only styles can be changed, so
+/// a theme cannot break the layout.
+///
+/// ```
+/// use console::Style;
+/// use miette_console::{MietteConsoleHandler, Role, Theme};
+///
+/// let theme = Theme::default()
+///     .error(Style::new().red().bold())
+///     .role(Role::Command, Style::new().magenta().italic());
+/// let handler = MietteConsoleHandler::builder().theme(theme).build();
+/// ```
 #[derive(Clone, Debug)]
-pub(crate) struct Theme {
-    pub(crate) error: Style,
-    pub(crate) warning: Style,
-    pub(crate) advice: Style,
+#[must_use]
+pub struct Theme {
+    error: Style,
+    warning: Style,
+    advice: Style,
+    pub(crate) message: Style,
+    code: Option<Style>,
+    cause: Option<Style>,
+    pub(crate) cause_text: Style,
+    pub(crate) related: Style,
     pub(crate) help: Style,
+    pub(crate) help_text: Style,
+    pub(crate) footer: Style,
     pub(crate) link: Style,
+    pub(crate) source_name: Style,
     pub(crate) line_number: Style,
-    /// Used in turn, so that neighbouring labels are distinguishable.
-    pub(crate) highlights: Vec<Style>,
+    highlights: Vec<Style>,
+    /// The last one wins.
+    roles: Vec<(Role, Style)>,
 }
 
 impl Default for Theme {
     fn default() -> Self {
+        let link = Style::new().cyan().underlined().bold();
         Self {
-            error: Style::new().red(),
-            warning: Style::new().yellow(),
-            advice: Style::new().cyan(),
-            help: Style::new().cyan(),
-            link: Style::new().cyan().underlined().bold(),
-            line_number: Style::new().dim(),
             highlights: vec![
                 Style::new().magenta().bold(),
                 Style::new().yellow().bold(),
                 Style::new().green().bold(),
             ],
+            roles: vec![
+                (Role::Command, Style::new().cyan()),
+                (Role::Key, Style::new().bold()),
+                (Role::Path, Style::new().blue()),
+                (Role::Identifier, Style::new().bold()),
+                (Role::Code, Style::new().cyan()),
+            ],
+            error: Style::new().red(),
+            warning: Style::new().yellow(),
+            advice: Style::new().cyan(),
+            help: Style::new().cyan(),
+            source_name: link.clone(),
+            link,
+            line_number: Style::new().dim(),
+            ..Self::plain()
         }
     }
 }
 
+/// Setters that only differ by the part they change.
+macro_rules! setters {
+    ($($(#[$doc:meta])* $name:ident,)*) => {
+        $(
+            $(#[$doc])*
+            pub fn $name(mut self, style: Style) -> Self {
+                self.$name = style.into();
+                self
+            }
+        )*
+    };
+}
+
 impl Theme {
+    /// A theme without any style, to start from nothing.
+    pub fn plain() -> Self {
+        let none = Style::new();
+        Self {
+            error: none.clone(),
+            warning: none.clone(),
+            advice: none.clone(),
+            message: none.clone(),
+            code: None,
+            cause: None,
+            cause_text: none.clone(),
+            related: none.clone(),
+            help: none.clone(),
+            help_text: none.clone(),
+            footer: none.clone(),
+            link: none.clone(),
+            source_name: none.clone(),
+            line_number: none,
+            highlights: Vec::new(),
+            roles: Vec::new(),
+        }
+    }
+
+    setters! {
+        /// The code and the drawings of errors.
+        error,
+        /// The code and the drawings of warnings.
+        warning,
+        /// The code and the drawings of advice.
+        advice,
+        /// The message of a diagnostic.
+        message,
+        /// The code, instead of the style of the severity.
+        code,
+        /// The branches that lead to causes, instead of the style of the severity.
+        cause,
+        /// The message of a cause.
+        cause_text,
+        /// The word that starts a related diagnostic, such as `Error:`.
+        related,
+        /// The word `help:`.
+        help,
+        /// The help itself.
+        help_text,
+        /// The footer.
+        footer,
+        /// Links and URLs.
+        link,
+        /// The name of the source code, with the position.
+        source_name,
+        /// Line numbers.
+        line_number,
+    }
+
+    /// Labels and their underlines. Neighbors get different styles, in turn.
+    pub fn labels(mut self, styles: impl IntoIterator<Item = Style>) -> Self {
+        self.highlights = styles.into_iter().collect();
+        self
+    }
+
+    /// Text with a role. See [`Marked`](crate::Marked).
+    ///
+    /// Without a style, a role is shown with backticks.
+    pub fn role(mut self, role: Role, style: Style) -> Self {
+        self.roles.push((role, style));
+        self
+    }
+
+    pub(crate) fn role_style(&self, role: Role) -> Option<&Style> {
+        let found = self.roles.iter().rev().find(|(known, _)| *known == role);
+        found
+            .map(|(_, style)| style)
+            .filter(|style| **style != Style::new())
+    }
+
     pub(crate) fn severity(&self, severity: Severity) -> &Style {
         match severity {
             Severity::Error => &self.error,
             Severity::Warning => &self.warning,
             Severity::Advice => &self.advice,
         }
+    }
+
+    pub(crate) fn code_style(&self, severity: Severity) -> &Style {
+        self.code.as_ref().unwrap_or(self.severity(severity))
+    }
+
+    pub(crate) fn cause_style(&self, severity: Severity) -> &Style {
+        self.cause.as_ref().unwrap_or(self.severity(severity))
     }
 
     pub(crate) fn highlight(&self, index: usize) -> Style {

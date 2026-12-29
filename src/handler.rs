@@ -1,15 +1,18 @@
 //! The report handler and its options.
 
 use std::fmt;
+use std::sync::Arc;
 
 use console::Term;
 use miette::{Diagnostic, InstallError, ReportHandler};
 
-use crate::color;
+use crate::Theme;
 use crate::graphical::Graphical;
 use crate::narrated::Narrated;
+use crate::prose::Prose;
 use crate::text::{Wrap, write_lines};
-use crate::theme::{Characters, Theme};
+use crate::theme::Characters;
+use crate::{Formatter, Highlighter, color, semantic};
 
 /// The width used when stderr is not a terminal.
 const DEFAULT_WIDTH: usize = 80;
@@ -50,6 +53,8 @@ pub struct MietteConsoleHandler {
 #[must_use = "call `build` to get a handler"]
 pub struct Builder {
     theme: Theme,
+    formatter: Option<Shared<dyn Formatter>>,
+    highlighter: Option<Shared<dyn Highlighter>>,
     color: Option<bool>,
     unicode: Option<bool>,
     links: Option<bool>,
@@ -64,10 +69,28 @@ pub struct Builder {
     footer: Option<String>,
 }
 
+/// An extension of the application. The hook clones the handler for each error.
+struct Shared<T: ?Sized>(Arc<T>);
+
+impl<T: ?Sized> Clone for Shared<T> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+// Extensions do not have to implement `Debug` for the builder to have it.
+impl<T: ?Sized> fmt::Debug for Shared<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(std::any::type_name::<T>())
+    }
+}
+
 impl Default for Builder {
     fn default() -> Self {
         Self {
             theme: Theme::default(),
+            formatter: None,
+            highlighter: None,
             color: None,
             unicode: None,
             links: None,
@@ -85,6 +108,24 @@ impl Default for Builder {
 }
 
 impl Builder {
+    /// Use other styles.
+    pub fn theme(mut self, theme: Theme) -> Self {
+        self.theme = theme;
+        self
+    }
+
+    /// Choose how the text of diagnostics looks.
+    pub fn formatter(mut self, formatter: impl Formatter + 'static) -> Self {
+        self.formatter = Some(Shared(Arc::new(formatter)));
+        self
+    }
+
+    /// Highlight the syntax of source code. By default, it has no style.
+    pub fn highlighter(mut self, highlighter: impl Highlighter + 'static) -> Self {
+        self.highlighter = Some(Shared(Arc::new(highlighter)));
+        self
+    }
+
     /// Turn colors on or off, whatever the terminal and the environment say.
     ///
     /// This is where the value of a `--color` option belongs:
@@ -210,23 +251,40 @@ impl MietteConsoleHandler {
     }
 
     fn write(&self, f: &mut impl fmt::Write, diagnostic: &dyn Diagnostic) -> fmt::Result {
+        semantic::rendering(|| self.write_report(f, diagnostic))
+    }
+
+    fn write_report(&self, f: &mut impl fmt::Write, diagnostic: &dyn Diagnostic) -> fmt::Result {
         let options = &self.options;
         let footer = options.footer.as_deref();
+        let mut prose = Prose {
+            theme: &options.theme,
+            formatter: options.formatter.as_ref().map(|shared| &*shared.0),
+            color: false,
+            tab_width: options.tab_width,
+        };
         if options.is_narrated() {
             let narrated = Narrated {
                 context_lines: options.context_lines,
-                tab_width: options.tab_width,
+                prose,
                 causes: options.causes,
             };
             return f.write_str(&narrated.report(diagnostic, footer));
         }
         let term = Term::stderr();
         let color = color::enabled(options.color);
+        prose.color = color;
         let unicode = options
             .unicode
             .unwrap_or_else(|| term.features().wants_emoji());
         let graphical = Graphical {
             theme: &options.theme,
+            prose,
+            highlighter: options
+                .highlighter
+                .as_ref()
+                .filter(|_| color)
+                .map(|shared| &*shared.0),
             characters: if unicode {
                 &Characters::UNICODE
             } else {

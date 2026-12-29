@@ -4,19 +4,24 @@
 //! `NOTICE`.
 
 use std::error::Error;
-use std::fmt::Display;
+use std::ops::Range;
 
 use console::Style;
 use miette::{Diagnostic, LabeledSpan, Severity, SourceCode, SourceSpan, SpanContents};
 
+use crate::prose::Prose;
 use crate::source::{self, Snippet, SourceLine};
-use crate::text::{Line, Wrap, indent, sanitize, sanitize_inline, wrap};
-use crate::theme::{Characters, Theme};
+use crate::text::{Line, Wrap, indent, sanitize_inline, wrap};
+use crate::theme::Characters;
+use crate::{Element, Highlighter, Theme};
 
 /// Settings that no longer depend on the environment.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub(crate) struct Graphical<'a> {
     pub(crate) theme: &'a Theme,
+    pub(crate) prose: Prose<'a>,
+    /// Only set in reports with colors.
+    pub(crate) highlighter: Option<&'a dyn Highlighter>,
     pub(crate) characters: &'a Characters,
     pub(crate) wrap: Wrap,
     pub(crate) links: bool,
@@ -60,19 +65,33 @@ impl Graphical<'_> {
         if !lines.is_empty() {
             lines.push(Line::new());
         }
-        lines.extend(self.body(diagnostic, None, self.causes));
+        lines.extend(self.body(diagnostic, Element::Message, None, self.causes));
         if let Some(footer) = footer {
             let margin = Line::plain("  ");
             lines.push(Line::new());
-            lines.extend(self.fit(&self.prose(footer, &Style::new()), &margin, &margin));
+            lines.extend(
+                self.fit(
+                    &self
+                        .prose
+                        .lines(footer, Element::Footer, &self.theme.footer),
+                    &margin,
+                    &margin,
+                ),
+            );
         }
         lines
     }
 
     /// Everything but the code.
-    fn body(&self, diagnostic: &dyn Diagnostic, parent: Source<'_>, causes: bool) -> Vec<Line> {
+    fn body(
+        &self,
+        diagnostic: &dyn Diagnostic,
+        element: Element,
+        parent: Source<'_>,
+        causes: bool,
+    ) -> Vec<Line> {
         let source = diagnostic.source_code().or(parent);
-        let mut lines = self.message(diagnostic);
+        let mut lines = self.message(diagnostic, element);
         if causes {
             lines.extend(self.causes(diagnostic, source));
         }
@@ -80,14 +99,6 @@ impl Graphical<'_> {
         lines.extend(self.help(diagnostic));
         lines.extend(self.related(diagnostic, source));
         lines
-    }
-
-    /// Text from the diagnostic, one line per line of text.
-    fn prose(&self, text: impl Display, style: &Style) -> Vec<Line> {
-        sanitize(&text.to_string(), self.tab_width)
-            .split('\n')
-            .map(|line| Line::styled(line, style))
-            .collect()
     }
 
     /// Wrap to the terminal, minus the margin that `fancy` keeps on the right.
@@ -98,14 +109,14 @@ impl Graphical<'_> {
 
     /// The code and the URL. Empty without either.
     fn header(&self, diagnostic: &dyn Diagnostic) -> Vec<Line> {
-        let style = self.theme.severity(severity(diagnostic));
+        let style = self.theme.code_style(severity(diagnostic));
         let link = &self.theme.link;
         let mut line = Line::new();
         if let Some(code) = diagnostic.code() {
-            line.push(sanitize_inline(&code.to_string()), style);
+            line.push(self.prose.inline(code), style);
         }
         if let Some(url) = diagnostic.url() {
-            let url = sanitize_inline(&url.to_string());
+            let url = self.prose.inline(url);
             if !line.text().is_empty() {
                 line.push(" ", &Style::new());
             }
@@ -124,12 +135,17 @@ impl Graphical<'_> {
         }
     }
 
-    fn message(&self, diagnostic: &dyn Diagnostic) -> Vec<Line> {
+    /// The message, in the style of a cause if it is one.
+    fn message(&self, diagnostic: &dyn Diagnostic, element: Element) -> Vec<Line> {
+        let text_style = match element {
+            Element::Cause => &self.theme.cause_text,
+            _ => &self.theme.message,
+        };
         let severity = severity(diagnostic);
         let style = self.theme.severity(severity);
         let bullet = |c: char| Line::plain("  ").with(c, style).with(" ", &Style::new());
         self.fit(
-            &self.prose(diagnostic, &Style::new()),
+            &self.prose.lines(diagnostic, element, text_style),
             &bullet(self.characters.severity(severity)),
             &bullet(self.characters.vertical),
         )
@@ -157,6 +173,7 @@ impl Graphical<'_> {
     fn nested(
         &self,
         diagnostic: &dyn Diagnostic,
+        element: Element,
         source: Source<'_>,
         causes: bool,
         (first, rest): &(Line, Line),
@@ -167,14 +184,14 @@ impl Graphical<'_> {
         if !lines.is_empty() {
             lines.push(Line::new());
         }
-        lines.extend(inner.body(diagnostic, source, causes));
+        lines.extend(inner.body(diagnostic, element, source, causes));
         // Already wrapped to the narrower width. Wrapping again could only break
         // source code, and separate it from its labels.
         indent(lines, first, rest)
     }
 
     fn causes(&self, diagnostic: &dyn Diagnostic, source: Source<'_>) -> Vec<Line> {
-        let style = self.theme.severity(severity(diagnostic));
+        let style = self.theme.cause_style(severity(diagnostic));
         let causes = causes(diagnostic);
         let mut lines = Vec::new();
         for (index, cause) in causes.iter().enumerate() {
@@ -182,11 +199,13 @@ impl Graphical<'_> {
             match cause {
                 Cause::Diagnostic(cause) => {
                     // Its own causes are the next ones in this list.
-                    lines.extend(self.nested(*cause, source, false, &branch));
+                    lines.extend(self.nested(*cause, Element::Cause, source, false, &branch));
                     lines.push(branch.1);
                 }
                 Cause::Error(error) => {
-                    let text = self.prose(error, &Style::new());
+                    let text = self
+                        .prose
+                        .lines(error, Element::Cause, &self.theme.cause_text);
                     lines.extend(self.fit(&text, &branch.0, &branch.1));
                 }
             }
@@ -199,7 +218,7 @@ impl Graphical<'_> {
             return Vec::new();
         };
         self.fit(
-            &self.prose(help, &Style::new()),
+            &self.prose.lines(help, Element::Help, &self.theme.help_text),
             &Line::styled("  help: ", &self.theme.help),
             &Line::plain("        "),
         )
@@ -212,14 +231,23 @@ impl Graphical<'_> {
         for (index, diagnostic) in related.iter().enumerate() {
             if self.nest_related {
                 let branch = self.branch(style, index + 1 == related.len());
-                lines.extend(self.nested(*diagnostic, source, self.causes, &branch));
+                lines.extend(self.nested(
+                    *diagnostic,
+                    Element::Message,
+                    source,
+                    self.causes,
+                    &branch,
+                ));
                 continue;
             }
-            let mut title = Line::plain(match severity(*diagnostic) {
-                Severity::Error => "Error: ",
-                Severity::Warning => "Warning: ",
-                Severity::Advice => "Advice: ",
-            });
+            let mut title = Line::styled(
+                match severity(*diagnostic) {
+                    Severity::Error => "Error: ",
+                    Severity::Warning => "Warning: ",
+                    Severity::Advice => "Advice: ",
+                },
+                &self.theme.related,
+            );
             lines.push(Line::new());
             let header = self.header(*diagnostic);
             let has_header = !header.is_empty();
@@ -228,7 +256,7 @@ impl Graphical<'_> {
             if has_header {
                 lines.push(Line::new());
             }
-            lines.extend(self.body(*diagnostic, source, self.causes));
+            lines.extend(self.body(*diagnostic, Element::Message, source, self.causes));
         }
         lines
     }
@@ -247,10 +275,13 @@ impl Graphical<'_> {
             Err(failure) => {
                 let link = &self.theme.link;
                 let none = Style::new();
-                let name = sanitize_inline(failure.label.label().unwrap_or("<none>"));
+                let name = self.prose.inline(failure.label.label().unwrap_or("<none>"));
                 vec![
                     Line::plain("  [")
-                        .with("Failed to read contents for label", &self.theme.error)
+                        .with(
+                            "Failed to read contents for label",
+                            self.theme.severity(Severity::Error),
+                        )
                         .with(" `", &none)
                         .with(name, link)
                         .with("` (offset: ", &none)
@@ -260,7 +291,7 @@ impl Graphical<'_> {
                         .with("): ", &none)
                         .with(
                             sanitize_inline(&format!("{:?}", failure.error)),
-                            &self.theme.warning,
+                            self.theme.severity(Severity::Warning),
                         )
                         .with("]", &none),
                 ]
@@ -280,7 +311,9 @@ impl Graphical<'_> {
             .map(|(index, label)| {
                 let style = self.theme.highlight(index);
                 Label {
-                    text: label.label().map(|text| self.prose(text, &style)),
+                    text: label
+                        .label()
+                        .map(|text| self.prose.lines(text, Element::Label, &style)),
                     span: *label.inner(),
                     style,
                 }
@@ -304,8 +337,13 @@ impl Graphical<'_> {
         };
 
         let mut lines = vec![self.snippet_title(source, snippet, spans, number_width)];
+        let mut highlighter = self.highlighter.map(|h| h.start(&*snippet.contents));
         for line in &snippet.lines {
-            lines.push(drawing.source(line));
+            let styles = highlighter
+                .as_mut()
+                .map(|highlighter| highlighter.highlight(&line.text()))
+                .unwrap_or_default();
+            lines.push(drawing.source(line, &styles));
             lines.extend(drawing.annotations(line));
         }
         let c = self.characters;
@@ -343,7 +381,7 @@ impl Graphical<'_> {
         if let Some(name) = name {
             title = title
                 .with("[", &none)
-                .with(format!("{name}:{position}"), &self.theme.link)
+                .with(format!("{name}:{position}"), &self.theme.source_name)
                 .with("]", &none);
         } else if snippet.lines.len() > 1 {
             title.push(format!("[{position}]"), &none);
@@ -400,18 +438,26 @@ impl Drawing<'_> {
     }
 
     /// A line of source code.
-    fn source(&self, line: &SourceLine) -> Line {
+    fn source(&self, line: &SourceLine, styles: &[(Range<usize>, Style)]) -> Line {
         let none = Style::new();
         let number = format!("{:>width$}", line.number, width = self.number_width);
         let mut output = Line::plain(" ")
             .with(number, &self.graphical.theme.line_number)
             .with(format!(" {} ", self.characters().vertical), &none);
         output.append(self.source_gutter(line));
+        // The position in the text given to the highlighter.
+        let mut position = 0;
         for (cell, width) in line.widths(self.graphical.tab_width) {
+            let style = styles
+                .iter()
+                .rev()
+                .find(|(range, _)| range.contains(&position))
+                .map_or(&none, |(_, style)| style);
+            position += cell.char.len_utf8();
             match cell.char {
-                '\t' => output.push(" ".repeat(width), &none),
-                c if c.is_control() => output.push(self.characters().control, &none),
-                c => output.push(c, &none),
+                '\t' => output.push(" ".repeat(width), style),
+                c if c.is_control() => output.push(self.characters().control, style),
+                c => output.push(c, style),
             }
         }
         output
