@@ -20,6 +20,10 @@
 //! - a [`Highlighter`] styles source code.
 //!
 //! None of them affects the layout.
+//!
+//! # Features
+//!
+//! - `syntect`: `SyntectHighlighter`, for the languages that `syntect` includes.
 
 #![warn(missing_docs)]
 
@@ -28,17 +32,23 @@ mod graphical;
 mod handler;
 mod highlight;
 mod narrated;
+mod panic;
 mod prose;
 mod semantic;
 mod source;
+#[cfg(feature = "syntect")]
+mod syntect;
 mod text;
 mod theme;
 
 pub use handler::{Builder, MietteConsoleHandler};
 pub use highlight::{Highlighter, LineHighlighter};
 use miette::InstallError;
+pub use panic::set_panic_hook;
 pub use prose::{Backticks, Element, Formatter, Span};
 pub use semantic::{Marked, Role, code, command, identifier, key, path};
+#[cfg(feature = "syntect")]
+pub use syntect::SyntectHighlighter;
 pub use theme::Theme;
 
 /// Use a [`MietteConsoleHandler`] with the default settings for every report.

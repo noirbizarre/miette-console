@@ -31,14 +31,6 @@ links. Existing errors and `#[derive(Diagnostic)]` stay as they are.
 cargo add miette-console
 ```
 
-Then remove the `fancy` feature from `miette`, if it is enabled:
-
-```toml
-[dependencies]
-miette = "7"
-miette-console = "0.1"
-```
-
 ## Usage
 
 Install the handler before the first error is created:
@@ -101,7 +93,8 @@ elsewhere never gets a role by itself, even if it has backticks.
 Two traits cover the rest, without changing the layout:
 
 - `Formatter` styles the text that the application does not write itself. `Backticks` is a ready-made one.
-- `Highlighter` styles source code.
+- `Highlighter` styles source code. The `syntect` feature has one, `SyntectHighlighter`, for the languages
+  that `syntect` includes. TOML is not one of them.
 
 The [`semantic` example](examples/semantic.rs) adapts an application's own message type and adds a role:
 
@@ -122,6 +115,41 @@ they are not empty:
 `FORCE_COLOR` wins when both are set, and `Builder::color` wins over both. Use it for a `--color` option.
 
 `CLICOLOR_FORCE` is also supported, after these two. `NO_GRAPHICS=1` replaces the drawings with sentences.
+
+## Migrating from `fancy`
+
+1. Remove the feature, but keep the default ones, which include the derive macro:
+
+   ```diff
+   -miette = { version = "7", features = ["fancy"] }
+   +miette = "7"
+   +miette-console = "0.1"
+   ```
+
+2. Install the handler at the start of `main`, as shown in [Usage](#usage). Without it, `miette` prints errors in its
+   debug format.
+
+3. Replace what `fancy` provided:
+
+| With `fancy` | With `miette-console` |
+|---|---|
+| `miette::MietteHandlerOpts` | `MietteConsoleHandler::builder()` |
+| `terminal_links`, `with_cause_chain`, `show_related_errors_as_nested` | `links`, `causes`, `nest_related` |
+| `force_narrated(true)` | `narrated(true)` |
+| `miette::GraphicalTheme` | `Theme`, for the styles |
+| `miette::highlighters::Highlighter` | `Highlighter` |
+| `miette::set_panic_hook()` | `miette_console::set_panic_hook()` |
+| the `syntect-highlighter` feature | the `syntect` feature and `.highlighter(SyntectHighlighter::default())` |
+
+Some things are different on purpose:
+
+- Terminal sequences in messages, labels and source code are removed. Use [roles](#customization) to style parts of a
+  message.
+- Lines break at spaces and hyphens only, and source code never wraps.
+- Drawing characters are either Unicode or ASCII. They cannot be customized one by one.
+- Backtraces of panics come from the standard library, so they have more frames.
+
+If another dependency enables `fancy`, `owo-colors` is still compiled, but reports use the installed handler.
 
 ## Contributing
 

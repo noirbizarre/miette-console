@@ -34,6 +34,8 @@ src/
 ├── semantic.rs   marked text, and how reports find it
 ├── prose.rs      from the text of a diagnostic to styled lines
 ├── highlight.rs  the traits for syntax highlighting
+├── syntect.rs    their implementation behind the `syntect` feature
+├── panic.rs      panics as reports
 ├── graphical.rs  the report with drawings
 ├── narrated.rs   the report in sentences
 ├── source.rs     reading source code around labels
