@@ -4,24 +4,35 @@ Notes for anyone — human or otherwise — changing this repository.
 
 ## What this project is
 
-Miette diagnostics, styled with console-rs
-
-<!-- Replace this with the one paragraph that, if someone read only it, would -->
-<!-- stop them proposing the wrong thing. Then list the invariants below.     -->
+A `miette` report handler built on `console`. It replaces miette's `fancy` feature without changes to an application's
+errors, and lets the application style reports without writing a handler. It owns the layout; `console` owns styles and
+terminal detection, and nothing here duplicates it.
 
 ## Non-negotiable invariants
 
 Each of these should be enforced by a hook or a test. An invariant nothing
 checks is a comment, and it will be violated.
 
-<!-- 1. **...** — enforced by `tests/....rs`. -->
+1. **The default layout is that of `fancy`**, except for the differences listed at the top of `tests/parity.rs`, which
+   enforces it. Add to that list only on purpose.
+2. **Colors change nothing but escape sequences.** Layout works on spans, and only `text::write_lines` writes sequences.
+   Enforced by `tests/parity.rs`.
+3. **Text from a diagnostic never reaches the terminal raw.** Enforced by `tests/robustness.rs`.
+4. **`owo-colors` is not a dependency.** Enforced by `tests/dependencies.rs`. It is in `Cargo.lock` because tests
+   compare with `fancy`.
 
 ## Layout
 
 ```text
 src/
-├── lib.rs      the library surface
-└── error.rs    the crate's error type
+├── lib.rs        the library surface
+├── handler.rs    the handler, its options, and what they default to
+├── color.rs      whether to color: FORCE_COLOR, NO_COLOR, then console
+├── theme.rs      styles and drawing characters
+├── graphical.rs  the report with drawings
+├── narrated.rs   the report in sentences
+├── source.rs     reading source code around labels
+└── text.rs       styled lines: wrapping, sanitizing, writing
 ```
 
 There is no binary. Anything `pub` in `lib.rs` is public API, so keep the
@@ -33,11 +44,8 @@ surface small and deliberate.
 says what. Ideally naming the failure it prevents. A comment that restates the
 code is worse than none.
 
-**Errors are typed and actionable.** `thiserror` for the error type, `miette`'s `Diagnostic` so a caller can
-render it as it likes. A diagnostic must carry the two things the user does not
-already know: what specifically failed, and what to do about it. Diagnostic
-codes are `miette_console::<module>::<kind>`, and a code is a public identifier
-users grep for — renaming one is a breaking change.
+**Rendering does not fail.** It runs while an application is already reporting an error, so unreadable source code or
+unusual text becomes part of the report instead of an error or a panic.
 
 **Test names are sentences.** `an_unchanged_input_produces_no_output`, not
 `test_run_2`. The name should say what would be broken if it failed.

@@ -11,7 +11,9 @@ edition = "2024"
 # `rust-toolchain.toml` separately pins the channel to develop
 # against; the two answer different questions.
 rust-version = "1.88"
-license = "MIT"
+# Not the MIT of the template: the report layout is adapted from miette, which
+# is under this license. See NOTICE.
+license = "Apache-2.0"
 # No `authors`: Cargo/crates.io stopped generating and reading it after the
 # 2021 edition — ownership on crates.io comes from the registry account that
 # published, not this field. `author` still feeds LICENSE and, when `aur` is
@@ -52,17 +54,24 @@ strip = true
 # favour of the project if `git tpl update` ever touches it.
 
 [dependencies]
-# Errors & diagnostics. `thiserror` for typed errors inside the library,
-# `miette` to render them at the binary edge.
-thiserror = "2"
-# No `fancy` feature: that is the binary's terminal rendering, and a library
-# should leave it to whoever links it.
-miette = "7"
+# The protocol only. `fancy` is what this crate replaces, and would bring in
+# `owo-colors`; `derive` is for applications to enable.
+miette = { version = "7.6", default-features = false }
 
-# Terminal styling: the styles diagnostics are rendered with.
+# Styles, and what the terminal supports.
 console = "0.16"
+# The one capability `console` does not detect. `miette` uses the same crate.
+supports-hyperlinks = "3"
+# Wrapping. `unicode-linebreak` is left out because it adds some thirty crates:
+# lines break at spaces and hyphens, and within words longer than a line.
+textwrap = { version = "0.16", default-features = false, features = [
+  "std",
+  "unicode-width",
+] }
 
 [dev-dependencies]
-insta = { version = "1", features = ["filters"] }
+# `fancy` is the reference that the default layout is compared with.
+miette = { version = "7.6", features = ["fancy"] }
+thiserror = "2"
 rstest = "0.29"
 pretty_assertions = "1"
