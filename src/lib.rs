@@ -1,34 +1,42 @@
-//! Miette diagnostics, styled with console-rs
+//! Render [`miette`] diagnostics with [`console`] styles.
 //!
-//! Add the crate-level overview here: what the library offers and a short
-//! usage example, which `cargo test` then runs as a doc test.
+//! [`install`] is all an application needs. Its errors and their derives stay as
+//! they are:
+//!
+//! ```
+//! fn main() -> miette::Result<()> {
+//!     miette_console::install()?;
+//!     // The rest of the application.
+//!     Ok(())
+//! }
+//! ```
+//!
+//! [`MietteConsoleHandler::builder`] changes how reports look.
 
-// miette's `Diagnostic` payloads carry source text and spans, which puts most
-// error variants past clippy's 128-byte `Result` threshold. The lint is right
-// about the cost and wrong about the trade: a large error that says what to do
-// beats a small one that does not.
-#![allow(clippy::result_large_err)]
 #![warn(missing_docs)]
 
-pub mod error;
+mod color;
+mod graphical;
+mod handler;
+mod narrated;
+mod source;
+mod text;
+mod theme;
 
-pub use error::{Error, Result};
+pub use handler::{Builder, MietteConsoleHandler};
+use miette::InstallError;
 
-/// Run the thing.
+/// Use a [`MietteConsoleHandler`] with the default settings for every report.
 ///
 /// # Errors
 ///
-/// Returns [`Error`] when there is nothing to do.
-pub fn run() -> Result<()> {
-    Ok(())
+/// Fails if a hook is already installed, which also happens when a report was
+/// created before.
+pub fn install() -> Result<(), InstallError> {
+    MietteConsoleHandler::new().install()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn running_with_nothing_to_do_succeeds() {
-        assert!(run().is_ok());
-    }
-}
+/// Compiles and runs the examples of the README.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
