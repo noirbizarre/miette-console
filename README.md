@@ -18,8 +18,12 @@
 
 ---
 
-<!-- One paragraph: what this does and why it exists. Lead with the problem, -->
-<!-- not the implementation. -->
+Applications that style their terminal output with [`console`](https://docs.rs/console)
+can use `miette-console` to render their [`miette`](https://docs.rs/miette) diagnostics
+with the same styling library.
+
+> [!NOTE]
+> This crate is at an early stage: diagnostic rendering is not implemented yet.
 
 ## Installation
 
