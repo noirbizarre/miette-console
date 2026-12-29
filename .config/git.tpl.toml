@@ -1,0 +1,34 @@
+#:schema https://noirbizarre.github.io/git-tpl/project.schema.json
+# git-tpl — https://noirbizarre.github.io/git-tpl/reference/configuration/
+#
+# This file is versioned with the project. Edit an answer and run
+# `git tpl update` to re-render the template with it.
+
+[template]
+source = "https://github.com/noirbizarre/rust.tpl"
+
+[answers]
+author = "Axel Haustant <noirbizarre@gmail.com>"
+categories = [
+    "command-line-interface",
+    "development-tools",
+]
+copyright_holder = "Axel Haustant"
+copyright_year = "2026"
+crate = "miette-console"
+description = "Miette diagnostics, styled with console-rs"
+docs = false
+gh_ship_token_mode = "app"
+keywords = "miette,diagnostics,console,error,terminal"
+kind = "library"
+logos = []
+mbx = true
+msrv = true
+msrv_version = "1.88"
+owner = "noirbizarre"
+platforms = [
+    "linux",
+    "macos",
+    "windows",
+]
+publish = true
