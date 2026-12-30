@@ -60,8 +60,11 @@ miette = { version = "7.6", default-features = false }
 
 # Styles, and what the terminal supports.
 console = "0.16"
-# The one capability `console` does not detect. `miette` uses the same crate.
+# Capabilities that `console` does not detect, or not as `fancy` does: its
+# Unicode check only reads `LANG`, and is off when redirected. `miette` uses the
+# same two crates.
 supports-hyperlinks = "3"
+supports-unicode = "3"
 # Wrapping. `unicode-linebreak` is left out because it adds some thirty crates:
 # lines break at spaces and hyphens, and within words longer than a line.
 textwrap = { version = "0.16", default-features = false, features = [

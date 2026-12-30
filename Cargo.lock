@@ -385,6 +385,7 @@ dependencies = [
  "pretty_assertions",
  "rstest",
  "supports-hyperlinks",
+ "supports-unicode",
  "syntect",
  "textwrap",
  "thiserror",

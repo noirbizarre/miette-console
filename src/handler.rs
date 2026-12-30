@@ -24,7 +24,9 @@ const DEFAULT_WIDTH: usize = 80;
 /// - Colors are on in a terminal. A non-empty `FORCE_COLOR` turns them on
 ///   everywhere and a non-empty `NO_COLOR` turns them off; `FORCE_COLOR` wins
 ///   when both are set.
-/// - Unicode drawings, links and the width depend on the terminal.
+/// - Drawings are Unicode when stderr is redirected. In a terminal, they follow
+///   the locale, or on Windows the terminal application, as in `miette`.
+/// - Links and the width depend on the terminal.
 ///
 /// The environment is read for each report, not when the handler is created.
 ///
@@ -274,9 +276,11 @@ impl ConsoleHandler {
         let term = Term::stderr();
         let color = color::enabled(options.color);
         prose.color = color;
+        // Not `console`'s `wants_emoji`, which would draw ASCII where `fancy`
+        // does not.
         let unicode = options
             .unicode
-            .unwrap_or_else(|| term.features().wants_emoji());
+            .unwrap_or_else(|| supports_unicode::on(supports_unicode::Stream::Stderr));
         let graphical = Graphical {
             theme: &options.theme,
             prose,
