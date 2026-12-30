@@ -116,6 +116,18 @@ they are not empty:
 
 `CLICOLOR_FORCE` is also supported, after these two. `NO_GRAPHICS=1` replaces the drawings with sentences.
 
+## Drawings
+
+Reports are drawn with Unicode or ASCII characters, selected as with `fancy`:
+
+| stderr | Unicode drawings |
+|---|---|
+| Redirected to a file or a pipe | Always |
+| A terminal on Linux or macOS | When the locale ends with `UTF-8` or `UTF8`, except in the Linux text console |
+| A terminal on Windows | In Windows Terminal, VS Code, Cmder, Alacritty, with `TERM=xterm-256color`, or when `CI` is set |
+
+The locale is the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set. `Builder::unicode` overrides the detection.
+
 ## Migrating from `fancy`
 
 1. Remove the feature, but keep the default ones, which include the derive macro:
