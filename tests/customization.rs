@@ -5,14 +5,14 @@ use std::ops::Range;
 use console::Style;
 use miette::{Diagnostic, LabeledSpan, SpanContents, miette};
 use miette_console::{
-    Backticks, Builder, Element, Formatter, Highlighter, LineHighlighter, Marked,
-    MietteConsoleHandler, Role, Span, Theme, command, key,
+    Backticks, Builder, ConsoleHandler, Element, Formatter, Highlighter, LineHighlighter, Marked,
+    Role, Span, Theme, command, key,
 };
 use pretty_assertions::assert_eq;
 use thiserror::Error;
 
 fn builder() -> Builder {
-    MietteConsoleHandler::builder()
+    ConsoleHandler::builder()
         .color(true)
         .links(false)
         .narrated(false)

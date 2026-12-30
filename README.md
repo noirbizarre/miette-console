@@ -43,13 +43,13 @@ fn main() -> miette::Result<()> {
 }
 ```
 
-`MietteConsoleHandler::builder()` changes the settings, for example from command-line options:
+`ConsoleHandler::builder()` changes the settings, for example from command-line options:
 
 ```rust
-use miette_console::MietteConsoleHandler;
+use miette_console::ConsoleHandler;
 
 fn main() -> miette::Result<()> {
-    MietteConsoleHandler::builder()
+    ConsoleHandler::builder()
         .context_lines(3)
         .footer("Report bugs at https://example.com/issues")
         .build()
@@ -66,7 +66,7 @@ keys or paths look the same everywhere:
 ```rust
 use console::Style;
 use miette::Diagnostic;
-use miette_console::{MietteConsoleHandler, Role, Theme, command, key};
+use miette_console::{ConsoleHandler, Role, Theme, command, key};
 use thiserror::Error;
 
 #[derive(Debug, Diagnostic, Error)]
@@ -75,7 +75,7 @@ use thiserror::Error;
 struct Missing(String);
 
 fn main() -> miette::Result<()> {
-    MietteConsoleHandler::builder()
+    ConsoleHandler::builder()
         .theme(
             Theme::default()
                 .error(Style::new().red().bold())
@@ -133,7 +133,7 @@ they are not empty:
 
 | With `fancy` | With `miette-console` |
 |---|---|
-| `miette::MietteHandlerOpts` | `MietteConsoleHandler::builder()` |
+| `miette::MietteHandlerOpts` | `ConsoleHandler::builder()` |
 | `terminal_links`, `with_cause_chain`, `show_related_errors_as_nested` | `links`, `causes`, `nest_related` |
 | `force_narrated(true)` | `narrated(true)` |
 | `miette::GraphicalTheme` | `Theme`, for the styles |

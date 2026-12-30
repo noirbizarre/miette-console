@@ -16,7 +16,7 @@ use miette::{
     Diagnostic, GraphicalReportHandler, GraphicalTheme, LabeledSpan, NamedSource,
     NarratableReportHandler, Severity, SourceCode, ThemeCharacters, ThemeStyles,
 };
-use miette_console::MietteConsoleHandler;
+use miette_console::ConsoleHandler;
 use pretty_assertions::assert_eq;
 use rstest::rstest;
 
@@ -392,7 +392,7 @@ fn the_layout_is_that_of_fancy(
     .with_context_lines(context_lines)
     .with_footer("the footer".into())
     .with_links(false);
-    let ours = MietteConsoleHandler::builder()
+    let ours = ConsoleHandler::builder()
         .color(false)
         .links(false)
         .narrated(false)
@@ -417,7 +417,7 @@ fn the_narration_is_that_of_miette(#[values(0, 1, 3)] context_lines: usize) {
     let miette = NarratableReportHandler::new()
         .with_context_lines(context_lines)
         .with_footer("the footer".into());
-    let ours = MietteConsoleHandler::builder()
+    let ours = ConsoleHandler::builder()
         .narrated(true)
         .context_lines(context_lines)
         .footer("the footer")
@@ -436,7 +436,7 @@ fn the_narration_is_that_of_miette(#[values(0, 1, 3)] context_lines: usize) {
 #[test]
 fn colors_change_nothing_but_the_escape_sequences() {
     let builder = || {
-        MietteConsoleHandler::builder()
+        ConsoleHandler::builder()
             .links(false)
             .narrated(false)
             .unicode(true)
@@ -460,7 +460,7 @@ fn a_narrated_label_is_only_on_the_lines_it_covers() {
         labels: vec![label("a", 0, 3), label("b", 48, 3)],
         ..Sample::default()
     };
-    let handler = MietteConsoleHandler::builder().narrated(true).build();
+    let handler = ConsoleHandler::builder().narrated(true).build();
     assert_eq!(
         handler.render(&sample),
         "oops

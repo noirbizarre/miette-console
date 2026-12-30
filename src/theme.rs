@@ -15,12 +15,12 @@ use crate::Role;
 ///
 /// ```
 /// use console::Style;
-/// use miette_console::{MietteConsoleHandler, Role, Theme};
+/// use miette_console::{ConsoleHandler, Role, Theme};
 ///
 /// let theme = Theme::default()
 ///     .error(Style::new().red().bold())
 ///     .role(Role::Command, Style::new().magenta().italic());
-/// let handler = MietteConsoleHandler::builder().theme(theme).build();
+/// let handler = ConsoleHandler::builder().theme(theme).build();
 /// ```
 #[derive(Clone, Debug)]
 #[must_use]
