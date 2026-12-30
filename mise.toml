@@ -196,4 +196,6 @@ tools = { vhs = "latest" }
 run = [
   "cargo build --quiet --example semantic",
   "vhs assets/semantic.tape --output target/screenshot.gif",
+  # The same margin below the report as above it.
+  "ffmpeg -loglevel error -y -i target/screenshot.png -vf crop=iw:495:0:0 -update 1 assets/semantic.png",
 ]
