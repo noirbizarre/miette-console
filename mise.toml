@@ -187,3 +187,13 @@ run = [
 # Add your own tasks below this line and global tools between the tools markers.
 # Group related project tasks here; the template owns the sections above.
 # Git's 3-way merge preserves project additions across template merges.
+
+[tasks.screenshot]
+description = "Render the image of the README from assets/semantic.tape"
+# Only this task needs them. VHS also needs `ffmpeg`, from the system.
+tools = { vhs = "latest" }
+# VHS always records an animation too, which nothing uses.
+run = [
+  "cargo build --quiet --example semantic",
+  "vhs assets/semantic.tape --output target/screenshot.gif",
+]
