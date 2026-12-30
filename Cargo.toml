@@ -21,6 +21,8 @@ license = "Apache-2.0"
 description = "Miette diagnostics, styled with console-rs"
 repository = "https://github.com/noirbizarre/miette-console"
 readme = "README.md"
+# The image of the README, which crates.io loads from the repository.
+exclude = ["assets/"]
 keywords = ["miette", "diagnostics", "console", "error", "terminal"]
 categories = ["command-line-interface", "development-tools"]
 

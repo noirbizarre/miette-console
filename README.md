@@ -25,6 +25,13 @@ with the same styling library.
 Reports have the layout of miette's `fancy` feature: source snippets with labels, causes, related diagnostics, help and
 links. Existing errors and `#[derive(Diagnostic)]` stay as they are.
 
+<p align="center">
+  <a href="examples/semantic.rs">
+    <img src="assets/semantic.png" width="700"
+      alt="A colored report: an unknown overlay, its cause, the line of YAML that names it, and a help message">
+  </a>
+</p>
+
 ## Installation
 
 ```bash
