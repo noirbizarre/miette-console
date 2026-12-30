@@ -5,6 +5,8 @@
 //!
 //! That handler is not used directly because it panics on source code that is
 //! not UTF-8, fails on unreadable labels, and lets terminal sequences through.
+//! It also only gives the message of causes, which may leave out the reason of
+//! a failure.
 
 use miette::{Diagnostic, LabeledSpan, Severity, SourceCode};
 
@@ -25,8 +27,9 @@ impl Narrated<'_> {
     pub(crate) fn report(&self, diagnostic: &dyn Diagnostic, footer: Option<&str>) -> String {
         let mut output = Vec::new();
         self.message(diagnostic, &mut output);
-        self.causes(diagnostic, &mut output);
-        self.details(diagnostic, diagnostic.source_code(), &mut output);
+        let source = diagnostic.source_code();
+        self.causes(diagnostic, source, &mut output);
+        self.details(diagnostic, source, "diagnostic", &mut output);
         if let Some(footer) = footer {
             output.push(self.prose.plain(footer, Element::Footer));
         }
@@ -46,7 +49,12 @@ impl Narrated<'_> {
         ));
     }
 
-    fn causes(&self, diagnostic: &dyn Diagnostic, output: &mut Vec<String>) {
+    fn causes(
+        &self,
+        diagnostic: &dyn Diagnostic,
+        source: Option<&dyn SourceCode>,
+        output: &mut Vec<String>,
+    ) {
         if !self.causes {
             return;
         }
@@ -56,30 +64,40 @@ impl Narrated<'_> {
                 Cause::Error(error) => self.prose.plain(error, Element::Cause),
             };
             output.push(format!("    Caused by: {text}"));
+            if let Cause::Diagnostic(cause) = cause {
+                // Its own causes are the next ones in this list.
+                self.details(cause, cause.source_code().or(source), "cause", output);
+            }
         }
     }
 
+    /// Everything after the message and the causes. `subject` says what it is
+    /// about: indentation is not something a screen reader announces.
     fn details(
         &self,
         diagnostic: &dyn Diagnostic,
         source: Option<&dyn SourceCode>,
+        subject: &str,
         output: &mut Vec<String>,
     ) {
+        let is_cause = subject == "cause";
         if let (Some(source), Some(labels)) = (source, diagnostic.labels()) {
-            self.snippets(source, labels.collect(), output);
+            let snippet = if is_cause { "cause snippet" } else { "snippet" };
+            self.snippets(source, labels.collect(), snippet, output);
         }
         if let Some(help) = diagnostic.help() {
             output.push(format!(
-                "diagnostic help: {}",
+                "{subject} help: {}",
                 self.prose.plain(help, Element::Help)
             ));
         }
         if let Some(code) = diagnostic.code() {
-            output.push(format!("diagnostic code: {}", self.prose.inline(code)));
+            output.push(format!("{subject} code: {}", self.prose.inline(code)));
         }
         if let Some(url) = diagnostic.url() {
+            let on = if is_cause { " on the cause" } else { "" };
             output.push(format!(
-                "For more details, see:\n{}",
+                "For more details{on}, see:\n{}",
                 self.prose.inline(url)
             ));
         }
@@ -97,8 +115,9 @@ impl Narrated<'_> {
             };
             output[start] = format!("{title}: {}", output[start]);
             output.push(String::new());
-            self.causes(diagnostic, output);
-            self.details(diagnostic, diagnostic.source_code().or(source), output);
+            let source = diagnostic.source_code().or(source);
+            self.causes(diagnostic, source, output);
+            self.details(diagnostic, source, "diagnostic", output);
         }
     }
 
@@ -106,6 +125,7 @@ impl Narrated<'_> {
         &self,
         source: &dyn SourceCode,
         mut labels: Vec<LabeledSpan>,
+        title: &str,
         output: &mut Vec<String>,
     ) {
         labels.sort_by_key(LabeledSpan::offset);
@@ -129,7 +149,7 @@ impl Narrated<'_> {
                 .map(|name| format!(" for {}", sanitize_inline(name)))
                 .unwrap_or_default();
             output.push(format!(
-                "Begin snippet{name} starting at line {}, column {}\n",
+                "Begin {title}{name} starting at line {}, column {}\n",
                 contents.line() + 1,
                 contents.column() + 1
             ));

@@ -8,6 +8,7 @@
 //! - related diagnostics drawn as branches keep their causes;
 //! - lines break at spaces and hyphens only, not at every Unicode opportunity;
 //! - a URL is shown even without a code when links are off;
+//! - the narrated report describes causes that are diagnostics in full;
 //! - terminal sequences are removed (see `robustness.rs`).
 
 use std::fmt;
@@ -423,8 +424,9 @@ fn the_narration_is_that_of_miette(#[values(0, 1, 3)] context_lines: usize) {
         .footer("the footer")
         .build();
     for (name, sample) in samples() {
-        // miette gives impossible columns there, such as `columns 1 to 0`.
-        if ["line ending", "far apart"].contains(&name) {
+        // miette gives impossible columns there, such as `columns 1 to 0`, and
+        // only the message of causes.
+        if ["line ending", "far apart", "causes"].contains(&name) {
             continue;
         }
         let mut expected = String::new();
@@ -476,6 +478,59 @@ snippet line 5: five = 5
 snippet line 6: six = 6
     label at line 6, columns 5 to 7: b
 snippet line 7: seven = 7
+"
+    );
+}
+
+#[test]
+fn a_narrated_cause_that_is_a_diagnostic_is_described_in_full() {
+    let sample = Sample {
+        message: "failed",
+        code: Some("app::failed"),
+        source: source(TEXT),
+        cause: Some(Box::new(Sample {
+            message: "outer cause",
+            code: Some("app::outer"),
+            url: Some("https://example.com"),
+            help: Some("outer help"),
+            // Without a source of its own, it uses that of the error.
+            labels: vec![label("here", 14, 1)],
+            cause: Some(Box::new(Sample {
+                message: "inner cause",
+                help: Some("inner help"),
+                related: vec![Sample {
+                    message: "beside",
+                    ..Sample::default()
+                }],
+                ..Sample::default()
+            })),
+            ..Sample::default()
+        })),
+        ..Sample::default()
+    };
+    let handler = ConsoleHandler::builder().narrated(true).build();
+    assert_eq!(
+        handler.render(&sample),
+        "failed
+    Diagnostic severity: error
+    Caused by: outer cause
+Begin cause snippet for src/config.toml starting at line 1, column 1
+
+snippet line 1: one = 1
+snippet line 2: two = 2
+    label at line 2, column 7: here
+snippet line 3: three = 3
+cause help: outer help
+cause code: app::outer
+For more details on the cause, see:
+https://example.com
+    Caused by: inner cause
+cause help: inner help
+
+Error: beside
+    Diagnostic severity: error
+
+diagnostic code: app::failed
 "
     );
 }
