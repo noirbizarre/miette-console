@@ -8,7 +8,7 @@
 //! - related diagnostics drawn as branches keep their causes;
 //! - lines break at spaces and hyphens only, not at every Unicode opportunity;
 //! - a URL is shown even without a code when links are off;
-//! - terminal sequences are removed (see `untrusted.rs`).
+//! - terminal sequences are removed (see `robustness.rs`).
 
 use std::fmt;
 
