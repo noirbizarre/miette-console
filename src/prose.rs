@@ -98,31 +98,44 @@ pub trait Formatter: Send + Sync {
 /// A [`Formatter`] that shows text between backticks as [`Role::Code`].
 ///
 /// It is not the default because it applies to all text, whatever its origin.
+///
+/// Backticks may belong to the text, as in a file name, and removing them would
+/// name another file. A line therefore stays as written when backticks follow
+/// each other, when their number is odd, or when a letter, a digit or an
+/// underscore touches the outer side of a pair.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Backticks;
 
 impl Formatter for Backticks {
     fn format(&self, text: &str, _: Element) -> Vec<Span> {
-        let mut spans = Vec::new();
-        let mut rest = text;
-        while let Some((before, after)) = rest.split_once('`') {
-            // Quotes do not span lines: that is a lone backtick, or a code block.
-            let Some((code, after)) = after
-                .split_once('`')
-                .filter(|(code, _)| !code.is_empty() && !code.contains('\n'))
-            else {
-                let end = before.len() + 1;
-                spans.push(Span::plain(&rest[..end]));
-                rest = &rest[end..];
-                continue;
-            };
-            spans.push(Span::plain(before));
-            spans.push(Span::role(Role::Code, code));
-            rest = after;
-        }
-        spans.push(Span::plain(rest));
-        spans
+        // Quotes do not span lines: that is a lone backtick, or a code block.
+        text.split_inclusive('\n').flat_map(quoted_code).collect()
     }
+}
+
+/// The spans of one line, which is only changed if each backtick is a quote.
+fn quoted_code(line: &str) -> Vec<Span> {
+    // Between backticks, pieces alternate between text and code.
+    let pieces: Vec<&str> = line.split('`').collect();
+    let is_word = |c: char| c.is_alphanumeric() || c == '_';
+    let ambiguous = line.contains("``")
+        // An odd number of backticks leaves an even number of pieces.
+        || pieces.len().is_multiple_of(2)
+        || pieces.windows(3).step_by(2).any(|around| {
+            around[0].chars().next_back().is_some_and(is_word)
+                || around[2].chars().next().is_some_and(is_word)
+        });
+    if ambiguous {
+        return vec![Span::plain(line)];
+    }
+    pieces
+        .iter()
+        .enumerate()
+        .map(|(index, piece)| match index % 2 {
+            0 => Span::plain(*piece),
+            _ => Span::role(Role::Code, *piece),
+        })
+        .collect()
 }
 
 /// What is needed to format text.
@@ -213,7 +226,13 @@ mod tests {
     #[case("a lone ` stays", &[])]
     #[case("nothing `` here", &[])]
     #[case("not `across\nlines` or", &[])]
-    #[case("it`s `quoted`", &["s "])]
+    #[case("it`s `quoted`", &[])]
+    #[case("cannot read `a`b`c.txt`", &[])]
+    #[case("write ``x`` here", &[])]
+    #[case("cannot open `a ` b`", &[])]
+    #[case("two `Foo`s", &[])]
+    #[case("run `a`, then `b`: (`c`)", &["a", "b", "c"])]
+    #[case("keep `a`\nand `b`c", &["a"])]
     fn backticks_delimit_code(#[case] text: &str, #[case] expected: &[&str]) {
         let spans = Backticks.format(text, Element::Message);
         let code: Vec<_> = spans
