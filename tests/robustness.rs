@@ -1,12 +1,12 @@
 //! Reports about unusual input, which must neither fail nor reach the terminal raw.
 
 use miette::{LabeledSpan, NamedSource, Report, miette};
-use miette_console::{Builder, MietteConsoleHandler};
+use miette_console::{Builder, ConsoleHandler};
 use pretty_assertions::assert_eq;
 use rstest::rstest;
 
 fn plain() -> Builder {
-    MietteConsoleHandler::builder()
+    ConsoleHandler::builder()
         .color(false)
         .links(false)
         .narrated(false)

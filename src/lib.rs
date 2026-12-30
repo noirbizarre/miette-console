@@ -11,7 +11,7 @@
 //! }
 //! ```
 //!
-//! [`MietteConsoleHandler::builder`] changes how reports look:
+//! [`ConsoleHandler::builder`] changes how reports look:
 //!
 //! - a [`Theme`] gives each part of a report a [`console::Style`];
 //! - [`Marked`] text says what it is, such as a [`command`] or a [`path`], and
@@ -41,7 +41,7 @@ mod syntect;
 mod text;
 mod theme;
 
-pub use handler::{Builder, MietteConsoleHandler};
+pub use handler::{Builder, ConsoleHandler};
 pub use highlight::{Highlighter, LineHighlighter};
 use miette::InstallError;
 pub use panic::set_panic_hook;
@@ -51,14 +51,14 @@ pub use semantic::{Marked, Role, code, command, identifier, key, path};
 pub use syntect::SyntectHighlighter;
 pub use theme::Theme;
 
-/// Use a [`MietteConsoleHandler`] with the default settings for every report.
+/// Use a [`ConsoleHandler`] with the default settings for every report.
 ///
 /// # Errors
 ///
 /// Fails if a hook is already installed, which also happens when a report was
 /// created before.
 pub fn install() -> Result<(), InstallError> {
-    MietteConsoleHandler::new().install()
+    ConsoleHandler::new().install()
 }
 
 /// Compiles and runs the examples of the README.

@@ -30,9 +30,9 @@ const DEFAULT_WIDTH: usize = 80;
 ///
 /// ```
 /// use miette::{Diagnostic, miette};
-/// use miette_console::MietteConsoleHandler;
+/// use miette_console::ConsoleHandler;
 ///
-/// let handler = MietteConsoleHandler::builder()
+/// let handler = ConsoleHandler::builder()
 ///     .color(false)
 ///     .unicode(true)
 ///     .width(80)
@@ -44,11 +44,11 @@ const DEFAULT_WIDTH: usize = 80;
 /// );
 /// ```
 #[derive(Clone, Debug, Default)]
-pub struct MietteConsoleHandler {
+pub struct ConsoleHandler {
     options: Builder,
 }
 
-/// Options of a [`MietteConsoleHandler`], from [`MietteConsoleHandler::builder`].
+/// Options of a [`ConsoleHandler`], from [`ConsoleHandler::builder`].
 #[derive(Clone, Debug)]
 #[must_use = "call `build` to get a handler"]
 pub struct Builder {
@@ -209,8 +209,8 @@ impl Builder {
 
     /// Finish.
     #[must_use]
-    pub fn build(self) -> MietteConsoleHandler {
-        MietteConsoleHandler { options: self }
+    pub fn build(self) -> ConsoleHandler {
+        ConsoleHandler { options: self }
     }
 
     fn is_narrated(&self) -> bool {
@@ -219,7 +219,7 @@ impl Builder {
     }
 }
 
-impl MietteConsoleHandler {
+impl ConsoleHandler {
     /// A handler with the default settings.
     #[must_use]
     pub fn new() -> Self {
@@ -310,7 +310,7 @@ impl MietteConsoleHandler {
     }
 }
 
-impl ReportHandler for MietteConsoleHandler {
+impl ReportHandler for ConsoleHandler {
     fn debug(&self, diagnostic: &dyn Diagnostic, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // `{:#?}` asks for the structure of the error, as with miette's handlers.
         if f.alternate() {

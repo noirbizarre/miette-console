@@ -11,7 +11,7 @@ use std::fmt;
 
 use console::Style;
 use miette::{Diagnostic, NamedSource, Result, SourceSpan};
-use miette_console::{Element, Formatter, Marked, MietteConsoleHandler, Role, Span, Theme};
+use miette_console::{ConsoleHandler, Element, Formatter, Marked, Role, Span, Theme};
 use thiserror::Error;
 
 /// The application's own message type.
@@ -101,7 +101,7 @@ fn load() -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    MietteConsoleHandler::builder()
+    ConsoleHandler::builder()
         .theme(
             Theme::default()
                 .role(Role::Key, Style::new().white().bold())

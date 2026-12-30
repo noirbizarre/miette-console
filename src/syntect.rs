@@ -37,9 +37,9 @@ struct Assets {
 /// can add.
 ///
 /// ```
-/// use miette_console::{MietteConsoleHandler, SyntectHighlighter};
+/// use miette_console::{ConsoleHandler, SyntectHighlighter};
 ///
-/// let handler = MietteConsoleHandler::builder()
+/// let handler = ConsoleHandler::builder()
 ///     .highlighter(SyntectHighlighter::default())
 ///     .build();
 /// ```
