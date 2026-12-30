@@ -18,7 +18,9 @@ checks is a comment, and it will be violated.
 2. **Colors change nothing but escape sequences.** Layout works on spans, and only `text::write_lines` writes sequences.
    Enforced by `tests/parity.rs`.
 3. **Text from a diagnostic never reaches the terminal raw.** Enforced by `tests/robustness.rs`.
-4. **`owo-colors` is not a dependency.** Enforced by `tests/dependencies.rs`. It is in `Cargo.lock` because tests
+4. **Only the application can give a role to text.** Marked text is found with a random token, new for each report, never
+   by its content. Enforced by `tests/customization.rs` and the tests of `semantic.rs`.
+5. **`owo-colors` is not a dependency.** Enforced by `tests/dependencies.rs`. It is in `Cargo.lock` because tests
    compare with `fancy`.
 
 ## Layout
@@ -29,6 +31,9 @@ src/
 ├── handler.rs    the handler, its options, and what they default to
 ├── color.rs      whether to color: FORCE_COLOR, NO_COLOR, then console
 ├── theme.rs      styles and drawing characters
+├── semantic.rs   marked text, and how reports find it
+├── prose.rs      from the text of a diagnostic to styled lines
+├── highlight.rs  the traits for syntax highlighting
 ├── graphical.rs  the report with drawings
 ├── narrated.rs   the report in sentences
 ├── source.rs     reading source code around labels

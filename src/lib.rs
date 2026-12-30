@@ -11,20 +11,35 @@
 //! }
 //! ```
 //!
-//! [`MietteConsoleHandler::builder`] changes how reports look.
+//! [`MietteConsoleHandler::builder`] changes how reports look:
+//!
+//! - a [`Theme`] gives each part of a report a [`console::Style`];
+//! - [`Marked`] text says what it is, such as a [`command`] or a [`path`], and
+//!   gets the style that the theme has for this [`Role`];
+//! - a [`Formatter`] styles the rest of the text;
+//! - a [`Highlighter`] styles source code.
+//!
+//! None of them affects the layout.
 
 #![warn(missing_docs)]
 
 mod color;
 mod graphical;
 mod handler;
+mod highlight;
 mod narrated;
+mod prose;
+mod semantic;
 mod source;
 mod text;
 mod theme;
 
 pub use handler::{Builder, MietteConsoleHandler};
+pub use highlight::{Highlighter, LineHighlighter};
 use miette::InstallError;
+pub use prose::{Backticks, Element, Formatter, Span};
+pub use semantic::{Marked, Role, code, command, identifier, key, path};
+pub use theme::Theme;
 
 /// Use a [`MietteConsoleHandler`] with the default settings for every report.
 ///

@@ -6,40 +6,36 @@
 //! That handler is not used directly because it panics on source code that is
 //! not UTF-8, fails on unreadable labels, and lets terminal sequences through.
 
-use std::fmt::Display;
-
 use miette::{Diagnostic, LabeledSpan, Severity, SourceCode};
 
+use crate::Element;
 use crate::graphical::{Cause, causes, severity};
+use crate::prose::Prose;
 use crate::source::{self, Place};
-use crate::text::{sanitize, sanitize_inline};
+use crate::text::sanitize_inline;
 
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Narrated {
+#[derive(Clone, Copy)]
+pub(crate) struct Narrated<'a> {
     pub(crate) context_lines: usize,
-    pub(crate) tab_width: usize,
+    pub(crate) prose: Prose<'a>,
     pub(crate) causes: bool,
 }
 
-impl Narrated {
+impl Narrated<'_> {
     pub(crate) fn report(&self, diagnostic: &dyn Diagnostic, footer: Option<&str>) -> String {
         let mut output = Vec::new();
         self.message(diagnostic, &mut output);
         self.causes(diagnostic, &mut output);
         self.details(diagnostic, diagnostic.source_code(), &mut output);
         if let Some(footer) = footer {
-            output.push(self.prose(footer));
+            output.push(self.prose.plain(footer, Element::Footer));
         }
         output.push(String::new());
         output.join("\n")
     }
 
-    fn prose(&self, text: impl Display) -> String {
-        sanitize(&text.to_string(), self.tab_width)
-    }
-
     fn message(&self, diagnostic: &dyn Diagnostic, output: &mut Vec<String>) {
-        output.push(self.prose(diagnostic));
+        output.push(self.prose.plain(diagnostic, Element::Message));
         output.push(format!(
             "    Diagnostic severity: {}",
             match severity(diagnostic) {
@@ -56,8 +52,8 @@ impl Narrated {
         }
         for cause in causes(diagnostic) {
             let text = match cause {
-                Cause::Diagnostic(diagnostic) => self.prose(diagnostic),
-                Cause::Error(error) => self.prose(error),
+                Cause::Diagnostic(diagnostic) => self.prose.plain(diagnostic, Element::Cause),
+                Cause::Error(error) => self.prose.plain(error, Element::Cause),
             };
             output.push(format!("    Caused by: {text}"));
         }
@@ -73,13 +69,19 @@ impl Narrated {
             self.snippets(source, labels.collect(), output);
         }
         if let Some(help) = diagnostic.help() {
-            output.push(format!("diagnostic help: {}", self.prose(help)));
+            output.push(format!(
+                "diagnostic help: {}",
+                self.prose.plain(help, Element::Help)
+            ));
         }
         if let Some(code) = diagnostic.code() {
-            output.push(format!("diagnostic code: {}", self.prose(code)));
+            output.push(format!("diagnostic code: {}", self.prose.inline(code)));
         }
         if let Some(url) = diagnostic.url() {
-            output.push(format!("For more details, see:\n{}", self.prose(url)));
+            output.push(format!(
+                "For more details, see:\n{}",
+                self.prose.inline(url)
+            ));
         }
         let Some(related) = diagnostic.related() else {
             return;
@@ -112,7 +114,7 @@ impl Narrated {
             Err(failure) => {
                 output.push(format!(
                     "Failed to read contents for label {} (offset: {}, length: {}): {}",
-                    sanitize_inline(failure.label.label().unwrap_or("<none>")),
+                    self.prose.inline(failure.label.label().unwrap_or("<none>")),
                     failure.label.offset(),
                     failure.label.len(),
                     sanitize_inline(&failure.error.to_string()),
@@ -161,7 +163,7 @@ impl Narrated {
                     };
                     let text = label
                         .label()
-                        .map(|text| format!(": {}", self.prose(text)))
+                        .map(|text| format!(": {}", self.prose.plain(text, Element::Label)))
                         .unwrap_or_default();
                     output.push(format!("    {place}{text}"));
                 }

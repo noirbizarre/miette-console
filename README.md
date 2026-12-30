@@ -66,6 +66,49 @@ fn main() -> miette::Result<()> {
 }
 ```
 
+## Customization
+
+A `Theme` gives a `console::Style` to each part of a report. Messages can also say what their parts are, so that commands,
+keys or paths look the same everywhere:
+
+```rust
+use console::Style;
+use miette::Diagnostic;
+use miette_console::{MietteConsoleHandler, Role, Theme, command, key};
+use thiserror::Error;
+
+#[derive(Debug, Diagnostic, Error)]
+#[error("{} is not set", key(.0))]
+#[diagnostic(help("run {}", command("app init")))]
+struct Missing(String);
+
+fn main() -> miette::Result<()> {
+    MietteConsoleHandler::builder()
+        .theme(
+            Theme::default()
+                .error(Style::new().red().bold())
+                .role(Role::Command, Style::new().magenta().italic()),
+        )
+        .build()
+        .install()?;
+    Ok(())
+}
+```
+
+Without colors, and outside of reports, these parts are between backticks: `` `user.name` is not set ``. Text from
+elsewhere never gets a role by itself, even if it has backticks.
+
+Two traits cover the rest, without changing the layout:
+
+- `Formatter` styles the text that the application does not write itself. `Backticks` is a ready-made one.
+- `Highlighter` styles source code.
+
+The [`semantic` example](examples/semantic.rs) adapts an application's own message type and adds a role:
+
+```bash
+cargo run --example semantic
+```
+
 ## Colors
 
 Reports are colored when stderr is a terminal. Two environment variables change that, whatever their value, as long as
