@@ -165,6 +165,8 @@ Some things are different on purpose:
 
 - Terminal sequences in messages, labels and source code are removed. Use [roles](#customization) to style parts of a
   message.
+- Without drawings, as with `NO_GRAPHICS=1`, causes that are diagnostics keep their code, help, URL and source code,
+  which `miette` leaves out.
 - Lines break at spaces and hyphens only, and source code never wraps.
 - Drawing characters are either Unicode or ASCII. They cannot be customized one by one.
 - Backtraces of panics come from the standard library, so they have more frames.
