@@ -2,6 +2,7 @@
 
 use std::backtrace::{Backtrace, BacktraceStatus};
 use std::fmt;
+use std::io::Write;
 use std::panic::PanicHookInfo;
 
 use miette::{Diagnostic, Report};
@@ -26,10 +27,14 @@ pub fn set_panic_hook() {
         let backtrace = Backtrace::capture();
         let captured = backtrace.status() == BacktraceStatus::Captured;
         let report = Report::new(Panic::new(info, captured));
-        eprintln!("{report:?}");
+        // Not `eprintln!`, which panics when stderr cannot be written to, and a
+        // panic in the hook aborts the process. There is nowhere left to report
+        // the error, so it is ignored.
+        let mut stderr = std::io::stderr().lock();
+        let _ = writeln!(stderr, "{report:?}");
         if captured {
             // Apart from the report, which would wrap its long lines.
-            eprintln!("Backtrace:\n{backtrace}");
+            let _ = writeln!(stderr, "Backtrace:\n{backtrace}");
         }
     }));
 }
