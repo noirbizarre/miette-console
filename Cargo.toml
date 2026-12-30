@@ -68,8 +68,21 @@ textwrap = { version = "0.16", default-features = false, features = [
   "std",
   "unicode-width",
 ] }
+# Highlighting, with the regex engine that needs no C compiler.
+syntect = { version = "5.3", optional = true, default-features = false, features = [
+  "default-syntaxes",
+  "default-themes",
+  "parsing",
+  "regex-fancy",
+] }
+
+[features]
+# `SyntectHighlighter`. Large: the syntaxes and themes are part of the binary.
+syntect = ["dep:syntect"]
 
 [dev-dependencies]
+# Itself, so that tests cover optional features without extra arguments.
+miette-console = { path = ".", features = ["syntect"] }
 # `fancy` is the reference that the default layout is compared with.
 miette = { version = "7.6", features = ["fancy"] }
 thiserror = "2"
