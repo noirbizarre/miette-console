@@ -150,7 +150,7 @@ pub(crate) enum Place {
     Ends { last: usize },
 }
 
-/// Consecutive lines of source, with the labels to show on them.
+/// Consecutive lines of source, and the span they were read around.
 pub(crate) struct Snippet<'a> {
     pub(crate) contents: Box<dyn SpanContents<'a> + 'a>,
     pub(crate) lines: Vec<SourceLine>,

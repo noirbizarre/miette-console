@@ -9,7 +9,10 @@
 //! - lines break at spaces and hyphens only, not at every Unicode opportunity;
 //! - a URL is shown even without a code when links are off;
 //! - the narrated report describes causes that are diagnostics in full;
-//! - terminal sequences are removed (see `robustness.rs`).
+//! - the narrated report only gives labels on the lines they cover, with columns
+//!   that exist;
+//! - terminal sequences are removed, or made visible in source code (see
+//!   `robustness.rs`).
 
 use std::fmt;
 
@@ -435,6 +438,8 @@ fn the_narration_is_that_of_miette(#[values(0, 1, 3)] context_lines: usize) {
     }
 }
 
+// The samples have no marked text, the only exception: colors replace its
+// backticks, which `customization.rs` tests.
 #[test]
 fn colors_change_nothing_but_the_escape_sequences() {
     let builder = || {

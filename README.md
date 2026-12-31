@@ -99,8 +99,8 @@ elsewhere never gets a role by itself, even if it has backticks.
 
 Two traits cover the rest, without changing the layout:
 
-- `Formatter` styles the text that the application does not write itself. `Backticks` is a ready-made one, which
-  leaves a line as written when its backticks may belong to the text.
+- `Formatter` styles all the text that has no role, whether it comes from the application or from elsewhere.
+  `Backticks` is a ready-made one, which leaves a line as written when its backticks may belong to the text.
 - `Highlighter` styles source code. The `syntect` feature has one, `SyntectHighlighter`, for the languages
   that `syntect` includes. TOML is not one of them.
 
@@ -164,11 +164,10 @@ The locale is the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set. `Builder
    ```diff
    -miette = { version = "7", features = ["fancy"] }
    +miette = "7"
-   +miette-console = "0.2"
    ```
 
-2. Install the handler at the start of `main`, as shown in [Usage](#usage). Without it, `miette` prints errors in its
-   debug format.
+2. Run `cargo add miette-console`, then install the handler at the start of `main`, as shown in [Usage](#usage).
+   Without it, `miette` prints errors in its debug format.
 
 3. Replace what `fancy` provided:
 
@@ -184,8 +183,8 @@ The locale is the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set. `Builder
 
 Some things are different on purpose:
 
-- Terminal sequences in messages, labels and source code are removed. Use [roles](#customization) to style parts of a
-  message.
+- Terminal sequences in messages and labels are removed. Use [roles](#customization) to style parts of a message. In
+  source code, a visible character replaces each control character, and the rest of the sequence stays.
 - Without drawings, as with `NO_GRAPHICS=1`, causes that are diagnostics keep their code, help, URL and source code,
   which `miette` leaves out.
 - Lines break at spaces and hyphens only, and source code never wraps.

@@ -163,6 +163,11 @@ the same name wins it silently — which is why the format task is `format` and
 not `fmt` (`mise fmt` formats `mise.toml`). Prefer the explicit
 `mise run <task>` in scripts: mise can claim a new name in any release.
 
+### README image
+
+`mise screenshot` renders `assets/semantic.png` from the `semantic` example, as described in `assets/semantic.tape`.
+Run it after a change to the example or to the look of reports. It needs `ffmpeg`, which mise does not install.
+
 ## Before you push
 
 Choose checks based on the files changed and the risk. Run relevant tasks

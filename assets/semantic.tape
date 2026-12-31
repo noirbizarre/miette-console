@@ -14,6 +14,7 @@ Set CursorBlink false
 # color standards have no effect when empty.
 Env NO_COLOR ""
 Env FORCE_COLOR ""
+Env CLICOLOR ""
 Env NO_GRAPHICS "0"
 # Unicode drawings.
 Env LC_ALL "C.UTF-8"

@@ -39,7 +39,7 @@ pub struct Theme {
     pub(crate) link: Style,
     pub(crate) source_name: Style,
     pub(crate) line_number: Style,
-    highlights: Vec<Style>,
+    labels: Vec<Style>,
     /// The last one wins.
     roles: Vec<(Role, Style)>,
 }
@@ -48,7 +48,7 @@ impl Default for Theme {
     fn default() -> Self {
         let link = Style::new().cyan().underlined().bold();
         Self {
-            highlights: vec![
+            labels: vec![
                 Style::new().magenta().bold(),
                 Style::new().yellow().bold(),
                 Style::new().green().bold(),
@@ -104,7 +104,7 @@ impl Theme {
             link: none.clone(),
             source_name: none.clone(),
             line_number: none,
-            highlights: Vec::new(),
+            labels: Vec::new(),
             roles: Vec::new(),
         }
     }
@@ -142,7 +142,7 @@ impl Theme {
 
     /// Labels and their underlines. Neighbors get different styles, in turn.
     pub fn labels(mut self, styles: impl IntoIterator<Item = Style>) -> Self {
-        self.highlights = styles.into_iter().collect();
+        self.labels = styles.into_iter().collect();
         self
     }
 
@@ -177,10 +177,10 @@ impl Theme {
         self.cause.as_ref().unwrap_or(self.severity(severity))
     }
 
-    pub(crate) fn highlight(&self, index: usize) -> Style {
-        match self.highlights.len() {
+    pub(crate) fn label_style(&self, index: usize) -> Style {
+        match self.labels.len() {
             0 => Style::new(),
-            count => self.highlights[index % count].clone(),
+            count => self.labels[index % count].clone(),
         }
     }
 }
