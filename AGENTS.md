@@ -6,7 +6,7 @@ Notes for anyone — human or otherwise — changing this repository.
 
 A `miette` report handler built on `console`. It replaces miette's `fancy` feature without changes to an application's
 errors, and lets the application style reports without writing a handler. It owns the layout; `console` owns styles and
-terminal detection, and nothing here duplicates it.
+`console-colors` decides when reports are colored, and nothing here duplicates them.
 
 ## Non-negotiable invariants
 
@@ -29,7 +29,6 @@ checks is a comment, and it will be violated.
 src/
 ├── lib.rs        the library surface
 ├── handler.rs    the handler, its options, and what they default to
-├── color.rs      whether to color: FORCE_COLOR, NO_COLOR, then console
 ├── theme.rs      styles and drawing characters
 ├── semantic.rs   marked text, and how reports find it
 ├── prose.rs      from the text of a diagnostic to styled lines

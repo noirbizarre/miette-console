@@ -112,17 +112,38 @@ cargo run --example semantic
 
 ## Colors
 
-Reports are colored when stderr is a terminal. Two environment variables change that, whatever their value, as long as
-they are not empty:
+[`console-colors`](https://docs.rs/console-colors) decides whether reports are colored, from stderr. The first matching
+rule wins, and an empty variable counts as unset:
 
-| Variable | Effect |
-|---|---|
-| [`FORCE_COLOR`](https://force-color.org/) | Always color, even when the output is redirected |
-| [`NO_COLOR`](https://no-color.org/) | Never color |
+1. `Builder::color`, for reports only.
+2. The `--color` choice that the application records.
+3. [`NO_COLOR`](https://no-color.org/) turns colors off.
+4. [`FORCE_COLOR`](https://force-color.org/) turns them on, even when the output is redirected. `0` and `false` turn
+   them off.
+5. `CLICOLOR_FORCE`, unless it is `0`, turns them on.
+6. `CLICOLOR=0` turns them off.
+7. Otherwise, reports are colored in a terminal that supports colors.
 
-`FORCE_COLOR` wins when both are set, and `Builder::color` wins over both. Use it for a `--color` option.
+The [`console-colors` rules](https://github.com/noirbizarre/console-colors#precedence) have the details, such as which
+`TERM` values have no color.
 
-`CLICOLOR_FORCE` is also supported, after these two. `NO_GRAPHICS=1` replaces the drawings with sentences.
+For a `--color` option, add `console-colors` to the application and record the choice, so that reports and every library
+that uses `console-colors` follow it:
+
+```bash
+cargo add console-colors
+```
+
+```rust
+use console_colors::{ColorChoice, set_color_choice};
+
+// The value of `--color never`.
+set_color_choice(ColorChoice::Never);
+```
+
+`console::set_colors_enabled_stderr` has no effect on reports.
+
+`NO_GRAPHICS=1` replaces the drawings with sentences.
 
 ## Drawings
 
@@ -143,7 +164,7 @@ The locale is the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set. `Builder
    ```diff
    -miette = { version = "7", features = ["fancy"] }
    +miette = "7"
-   +miette-console = "0.1"
+   +miette-console = "0.2"
    ```
 
 2. Install the handler at the start of `main`, as shown in [Usage](#usage). Without it, `miette` prints errors in its
