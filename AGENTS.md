@@ -15,8 +15,9 @@ checks is a comment, and it will be violated.
 
 1. **The default layout is that of `fancy`**, except for the differences listed at the top of `tests/parity.rs`, which
    enforces it. Add to that list only on purpose.
-2. **Colors change nothing but escape sequences.** Layout works on spans, and only `text::write_lines` writes sequences.
-   Enforced by `tests/parity.rs`.
+2. **Colors change nothing but escape sequences, except for marked text.** Layout works on spans, and only
+   `text::write_lines` writes sequences. Enforced by `tests/parity.rs`. Marked text has backticks when its role has no
+   style to show, so colors can also move its line breaks. Enforced by `tests/customization.rs`.
 3. **Text from a diagnostic never reaches the terminal raw.** Enforced by `tests/robustness.rs`.
 4. **Only the application can give a role to text.** Marked text is found with a random token, new for each report, never
    by its content. Enforced by `tests/customization.rs` and the tests of `semantic.rs`.

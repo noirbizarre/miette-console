@@ -435,6 +435,8 @@ fn the_narration_is_that_of_miette(#[values(0, 1, 3)] context_lines: usize) {
     }
 }
 
+// The samples have no marked text, the only exception: colors replace its
+// backticks, which `customization.rs` tests.
 #[test]
 fn colors_change_nothing_but_the_escape_sequences() {
     let builder = || {
