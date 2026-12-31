@@ -20,8 +20,8 @@ checks is a comment, and it will be violated.
 3. **Text from a diagnostic never reaches the terminal raw.** Enforced by `tests/robustness.rs`.
 4. **Only the application can give a role to text.** Marked text is found with a random token, new for each report, never
    by its content. Enforced by `tests/customization.rs` and the tests of `semantic.rs`.
-5. **`owo-colors` is not a dependency.** Enforced by `tests/dependencies.rs`. It is in `Cargo.lock` because tests
-   compare with `fancy`.
+5. **`owo-colors` is not a dependency.** Enforced by `tests/dependencies.rs`. It still appears in the local
+   `Cargo.lock` because tests compare with `fancy`.
 
 ## Layout
 
@@ -78,8 +78,8 @@ handoff or PR description.
 ## This repository is generated from a template
 
 The toolchain, hooks, CI and release workflows come from
-[rust.tpl](https://github.com/noirbizarre/rust.tpl) and are updated with
-`git tpl update`. Files carrying template-owned content end with
+[rust.tpl](https://github.com/noirbizarre/rust.tpl). `mise tpl:update` fetches the
+latest render and `mise tpl:merge` applies it. Files carrying template-owned content end with
 project-specific section markers: add below them. Global mise tools instead go
 between the begin/end project-specific tools markers inside `[tools]`.
 

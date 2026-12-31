@@ -30,7 +30,7 @@ MSRV jobs. Mise still ensures its stable install and declared components exist;
 the install request stays stable so locked installs remain valid.
 
 ```bash
-mise exec -- cargo build --locked
+mise exec -- cargo build
 mise exec -- cargo nextest run
 mise exec -- mbx doctor
 ```
@@ -55,9 +55,7 @@ CI uses `jdx/mr-boxington-action` instead of sccache and rust-cache. Its default
 GitHub `target` payload includes Cargo outputs and registry/git downloads, so
 an additional rust-cache action is unnecessary. Successful main pushes populate
 the cache; all pull requests only restore to avoid expensive archive creation
-and PR-scoped entries competing for the cache budget. PR-only cross-build jobs
-can restore compatible baselines but do not populate caches of their own.
-Native builds also use compiler caching.
+and PR-scoped entries competing for the cache budget.
 Publication jobs use `backend: local` without shared compiler-output restores
 or saves. No separate remote cache service or local-to-CI connection is configured.
 
@@ -123,8 +121,9 @@ optional comprehensive check.
 Library-only projects leave build, test, coverage and lint tasks unlocked, locally
 and in CI, so fresh dependency resolution can catch compatibility issues early.
 Leave `Cargo.lock` uncommitted so fresh CI checkouts resolve the latest compatible
-dependencies. Locally, run `cargo update` to refresh an existing lockfile before
-checking against newer compatible versions.
+dependencies; `.gitignore` lists it. If Git already tracks the file, run
+`git rm --cached Cargo.lock` and commit the removal. Locally, run `cargo update`
+to refresh an existing lockfile before checking against newer compatible versions.
 
 `mise build` uses source/output freshness checks to avoid starting Cargo when
 nothing changed. Cargo handles incremental compilation whenever the task runs, with mbx caching.
@@ -138,8 +137,10 @@ profile/target options.
 
 | Command | What it does |
 |---|---|
+| `mise default` | Format, lint, build and test |
 | `mise build` | Build the project |
 | `mise test` | Run the tests (accepts nextest selectors) |
+| `mise test:doc` | Run the documentation tests |
 | `mise cover` | Run the tests with coverage |
 | `mise format` | Format |
 | `mise format:check` | Check formatting without rewriting |
@@ -147,11 +148,11 @@ profile/target options.
 | `mise lint:actions` | actionlint over the workflows |
 | `mise lint:md` | Check all project Markdown except the generated root CHANGELOG.md |
 | `mise spell` | typos |
-| `mise snapshots` | Review pending insta snapshots |
 | `mise check` | Everything that does not modify the working tree |
 | `mise ci` | `check` |
 | `mise changelog` | Preview the changelog for unreleased commits |
 | `mise release` | Show the version the next release would take |
+| `mise ship:validate` | Check the release setup with the `gh ship` extension |
 | `mise tpl:update` | Bring the rendered template ref up to date |
 | `mise tpl:diff` | Show what merging the template would change |
 | `mise tpl:merge` | Merge the updated rendered template |
@@ -175,6 +176,9 @@ individually rather than launching every check in parallel by default.
   ```sh
   mise test -p <package> -E 'test(<test_name>)'
   ```
+
+  After changing a library's public API or documentation examples, also run
+  `mise test:doc`.
 
 - **Documentation, workflows or tooling:** run the relevant checks, such as
   `mise lint:md`, `mise spell` or `mise lint:actions`.
