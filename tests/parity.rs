@@ -9,6 +9,8 @@
 //! - lines break at spaces and hyphens only, not at every Unicode opportunity;
 //! - a URL is shown even without a code when links are off;
 //! - the narrated report describes causes that are diagnostics in full;
+//! - the narrated report only gives labels on the lines they cover, with columns
+//!   that exist;
 //! - terminal sequences are removed, or made visible in source code (see
 //!   `robustness.rs`).
 
