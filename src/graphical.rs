@@ -290,6 +290,8 @@ impl Graphical<'_> {
                         .with(failure.label.len().to_string(), link)
                         .with("): ", &none)
                         .with(
+                            // `Debug`, as in `fancy`. The narrated report has the
+                            // message instead, which reads as a sentence.
                             sanitize_inline(&format!("{:?}", failure.error)),
                             self.theme.severity(Severity::Warning),
                         )
