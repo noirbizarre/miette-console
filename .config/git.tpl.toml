@@ -19,6 +19,7 @@ crate = "miette-console"
 description = "Miette diagnostics, styled with console-rs"
 docs = false
 gh_ship_token_mode = "app"
+insta = false
 keywords = "miette,diagnostics,console,error,terminal"
 kind = "library"
 logos = []
