@@ -27,7 +27,6 @@
 
 #![warn(missing_docs)]
 
-mod color;
 mod graphical;
 mod handler;
 mod highlight;

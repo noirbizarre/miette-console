@@ -4,6 +4,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use console::Term;
+use console_colors::{ColorChoice, Stream, detect_stream, detect_stream_with_choice};
 use miette::{Diagnostic, InstallError, ReportHandler};
 
 use crate::Theme;
@@ -12,7 +13,7 @@ use crate::narrated::Narrated;
 use crate::prose::Prose;
 use crate::text::{Wrap, write_lines};
 use crate::theme::Characters;
-use crate::{Formatter, Highlighter, color, semantic};
+use crate::{Formatter, Highlighter, semantic};
 
 /// The width used when stderr is not a terminal.
 const DEFAULT_WIDTH: usize = 80;
@@ -21,9 +22,10 @@ const DEFAULT_WIDTH: usize = 80;
 ///
 /// Settings left alone follow stderr, where reports are usually written:
 ///
-/// - Colors are on in a terminal. A non-empty `FORCE_COLOR` turns them on
-///   everywhere and a non-empty `NO_COLOR` turns them off; `FORCE_COLOR` wins
-///   when both are set.
+/// - Colors follow [`console_colors`]: the `--color` choice that the application
+///   records with [`console_colors::set_color_choice`], then variables such as
+///   `NO_COLOR` and `FORCE_COLOR`, then the terminal.
+///   [`console::set_colors_enabled_stderr`] has no effect on reports.
 /// - Drawings are Unicode when stderr is redirected. In a terminal, they follow
 ///   the locale, or on Windows the terminal application, as in `miette`.
 /// - Links and the width depend on the terminal.
@@ -128,11 +130,11 @@ impl Builder {
         self
     }
 
-    /// Turn colors on or off, whatever the terminal and the environment say.
+    /// Turn colors on or off for reports, whatever the terminal, the environment
+    /// and the recorded choice say.
     ///
-    /// This is where the value of a `--color` option belongs:
-    /// [`console::set_colors_enabled_stderr`] has less weight than `NO_COLOR`
-    /// and `FORCE_COLOR`.
+    /// For a `--color` option, prefer [`console_colors::set_color_choice`],
+    /// which the rest of the application follows too.
     pub fn color(mut self, color: bool) -> Self {
         self.color = Some(color);
         self
@@ -274,7 +276,15 @@ impl ConsoleHandler {
             return f.write_str(&narrated.report(diagnostic, footer));
         }
         let term = Term::stderr();
-        let color = color::enabled(options.color);
+        // Even when the builder decides, go through detection: on Windows, it is
+        // what lets the console interpret colors.
+        let color = match options.color {
+            Some(true) => detect_stream_with_choice(Stream::Stderr, ColorChoice::Always),
+            Some(false) => detect_stream_with_choice(Stream::Stderr, ColorChoice::Never),
+            // Not `Auto` above, which would replace the choice of the application.
+            None => detect_stream(Stream::Stderr),
+        }
+        .has_color();
         prose.color = color;
         // Not `console`'s `wants_emoji`, which would draw ASCII where `fancy`
         // does not.

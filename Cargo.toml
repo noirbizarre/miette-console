@@ -57,8 +57,11 @@ strip = true
 # `owo-colors`; `derive` is for applications to enable.
 miette = { version = "7.6", default-features = false }
 
-# Styles, and what the terminal supports.
+# Styles and the size of the terminal.
 console = "0.16"
+# Whether to color. Applications use it too, so that reports and the rest of
+# their output follow the same rules and the same `--color` choice.
+console-colors = "0.2"
 # Capabilities that `console` does not detect, or not as `fancy` does: its
 # Unicode check only reads `LANG`, and is off when redirected. `miette` uses the
 # same two crates.
@@ -90,3 +93,12 @@ miette = { version = "7.6", features = ["fancy"] }
 thiserror = "2"
 rstest = "0.29"
 pretty_assertions = "1"
+
+# A real console, to check that reports have colors in it.
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.101", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Console",
+] }

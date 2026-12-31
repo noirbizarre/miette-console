@@ -5,6 +5,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use console::Style;
+use console_colors::{ColorLevel, Stream, detect_stream};
 use miette::SpanContents;
 use syntect::highlighting::{
     Color, HighlightIterator, HighlightState, Highlighter as ThemeHighlighter, Theme, ThemeSet,
@@ -95,7 +96,7 @@ impl Highlighter for SyntectHighlighter {
             parser: ParseState::new(syntax),
             state: HighlightState::new(&theme, ScopeStack::new()),
             theme,
-            true_colors: console::true_colors_enabled_stderr(),
+            true_colors: detect_stream(Stream::Stderr).level() == ColorLevel::TrueColor,
         })
     }
 }
