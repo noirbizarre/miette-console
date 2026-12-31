@@ -309,7 +309,7 @@ impl Graphical<'_> {
             .iter()
             .enumerate()
             .map(|(index, label)| {
-                let style = self.theme.highlight(index);
+                let style = self.theme.label_style(index);
                 Label {
                     text: label
                         .label()
