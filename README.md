@@ -164,11 +164,10 @@ The locale is the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set. `Builder
    ```diff
    -miette = { version = "7", features = ["fancy"] }
    +miette = "7"
-   +miette-console = "0.2"
    ```
 
-2. Install the handler at the start of `main`, as shown in [Usage](#usage). Without it, `miette` prints errors in its
-   debug format.
+2. Run `cargo add miette-console`, then install the handler at the start of `main`, as shown in [Usage](#usage).
+   Without it, `miette` prints errors in its debug format.
 
 3. Replace what `fancy` provided:
 
