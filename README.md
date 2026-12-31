@@ -184,8 +184,8 @@ The locale is the first of `LC_ALL`, `LC_CTYPE` and `LANG` that is set. `Builder
 
 Some things are different on purpose:
 
-- Terminal sequences in messages, labels and source code are removed. Use [roles](#customization) to style parts of a
-  message.
+- Terminal sequences in messages and labels are removed. Use [roles](#customization) to style parts of a message. In
+  source code, a visible character replaces each control character, and the rest of the sequence stays.
 - Without drawings, as with `NO_GRAPHICS=1`, causes that are diagnostics keep their code, help, URL and source code,
   which `miette` leaves out.
 - Lines break at spaces and hyphens only, and source code never wraps.
