@@ -4,6 +4,41 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0](https://github.com/noirbizarre/miette-console/compare/0.1.0..0.2.0) - 2026-12-31
+
+### 💫 Features
+
+-  🚨 **breaking** Decide when reports are colored with console-colors ([#24](https://github.com/noirbizarre/miette-console/issues/24)) - ([1a1b705](https://github.com/noirbizarre/miette-console/commit/1a1b70572ec27c035cbfe5a55a7f5ac5a7e61dbf))
+
+### 🔨 Refactor
+
+- Name label styles after labels - ([46669e0](https://github.com/noirbizarre/miette-console/commit/46669e0bf07458bccbc4a35500e7a61a2ae8fbed))
+
+### 📚 Documentation
+
+- Explain the two forms of a read failure - ([2561fef](https://github.com/noirbizarre/miette-console/commit/2561fef71d1d5a1b0cf691a0c7503d6fbcf20687))
+- Install the latest version when migrating - ([10c43c9](https://github.com/noirbizarre/miette-console/commit/10c43c9eba11a53a95625b60ee2bb9422733a8c0))
+- Describe which text a formatter receives - ([58a8449](https://github.com/noirbizarre/miette-console/commit/58a84491b486ae29f8ffebe7317c009f7352da5a))
+- Tell how source code shows terminal sequences - ([97b821e](https://github.com/noirbizarre/miette-console/commit/97b821e3e1c05e2b1d500e70a83c9325c0ae7265))
+- Explain how the syntax is selected - ([fa2a6c9](https://github.com/noirbizarre/miette-console/commit/fa2a6c92fe956ef6dc35ee4a3ba6b095dd1c2c5b))
+- Document the screenshot task - ([42f46a0](https://github.com/noirbizarre/miette-console/commit/42f46a01cbe862f578f503fcd0f7f2181d901fcf))
+- Correct what a snippet holds - ([804d43d](https://github.com/noirbizarre/miette-console/commit/804d43dd0c6517f05b9e61e9c31d1d1eb3f78bcd))
+- Except marked text from the color invariant - ([4f6b473](https://github.com/noirbizarre/miette-console/commit/4f6b4730441db81e0de6fac35646e93f4eebf284))
+
+### 🧪 Tests
+
+- List the corrected positions of narrated labels - ([64d10fe](https://github.com/noirbizarre/miette-console/commit/64d10fe2407b1ed2acdc81c3bcc33e088b43a8c6))
+
+### 🧹 Chores
+
+- Ignore CLICOLOR in the screenshot - ([050331a](https://github.com/noirbizarre/miette-console/commit/050331a613be606f56d26eeb8eb00f32ff7b4722))
+- Update the rust.tpl template - ([d1105fd](https://github.com/noirbizarre/miette-console/commit/d1105fdc041795c284c560cef326d806ef113173))
+- Lock vhs for the screenshot task - ([f1b9ff2](https://github.com/noirbizarre/miette-console/commit/f1b9ff2a1ec47d53aff7352783b2977950b5252d))
+
+### Tpl
+
+- Render rust at main - ([8bf2280](https://github.com/noirbizarre/miette-console/commit/8bf22807949b8a16c2ae034c637cf4aaf7e9653e))
+
 ## 0.1.0 - 2026-12-30
 
 ### 💫 Features
