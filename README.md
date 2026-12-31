@@ -99,8 +99,8 @@ elsewhere never gets a role by itself, even if it has backticks.
 
 Two traits cover the rest, without changing the layout:
 
-- `Formatter` styles the text that the application does not write itself. `Backticks` is a ready-made one, which
-  leaves a line as written when its backticks may belong to the text.
+- `Formatter` styles all the text that has no role, whether it comes from the application or from elsewhere.
+  `Backticks` is a ready-made one, which leaves a line as written when its backticks may belong to the text.
 - `Highlighter` styles source code. The `syntect` feature has one, `SyntectHighlighter`, for the languages
   that `syntect` includes. TOML is not one of them.
 
