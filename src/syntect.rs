@@ -32,10 +32,13 @@ struct Assets {
 
 /// A [`Highlighter`] that uses [`syntect`]. It needs the `syntect` feature.
 ///
-/// The syntax comes from the language of the source code, then from the extension
-/// of its name, then from its first line. Unknown syntaxes have no style: the
-/// default ones include neither TOML nor TypeScript, which [`SyntectHighlighter::new`]
-/// can add.
+/// The syntax comes from the language of the source code. Without a language, it
+/// comes from the extension of its name, and without an extension, from its first
+/// line if the snippet includes it. An unknown language or extension does not fall
+/// back to the next one.
+///
+/// Unknown syntaxes have no style: the default ones include neither TOML nor
+/// TypeScript, which [`SyntectHighlighter::new`] can add.
 ///
 /// ```
 /// use miette_console::{ConsoleHandler, SyntectHighlighter};
