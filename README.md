@@ -116,7 +116,7 @@ cargo run --example semantic
 rule wins, and an empty variable counts as unset:
 
 1. `Builder::color`, for reports only.
-2. The `--color` choice that the application records.
+2. The `--color` or `--no-color` choice that the application records.
 3. [`NO_COLOR`](https://no-color.org/) turns colors off.
 4. [`FORCE_COLOR`](https://force-color.org/) turns them on, even when the output is redirected. `0` and `false` turn
    them off.
@@ -127,17 +127,32 @@ rule wins, and an empty variable counts as unset:
 The [`console-colors` rules](https://github.com/noirbizarre/console-colors#precedence) have the details, such as which
 `TERM` values have no color.
 
-For a `--color` option, add `console-colors` to the application and record the choice, so that reports and every library
-that uses `console-colors` follow it:
+For `--color` and `--no-color` options, add `console-colors` to the application and record the choice, so that reports and
+every library that uses `console-colors` follow it. The application must use `console-colors` 0.3, as this crate does:
+Cargo builds another minor version separately, and reports ignore the choice recorded there.
+
+With `clap`, the `clap` feature provides both options, and `parse` records the choice:
 
 ```bash
-cargo add console-colors
+cargo add console-colors@0.3 --features clap
 ```
+
+```rust,ignore
+#[derive(clap::Parser)]
+struct Cli {
+    #[command(flatten)]
+    color: console_colors::ColorArgs,
+}
+
+let cli: Cli = console_colors::parse();
+```
+
+Without `clap`, run `cargo add console-colors@0.3` and record the choice at the start of the application:
 
 ```rust
 use console_colors::{ColorChoice, set_color_choice};
 
-// The value of `--color never`.
+// The user gave `--no-color`.
 set_color_choice(ColorChoice::Never);
 ```
 
