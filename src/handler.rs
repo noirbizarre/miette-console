@@ -22,9 +22,9 @@ const DEFAULT_WIDTH: usize = 80;
 ///
 /// Settings left alone follow stderr, where reports are usually written:
 ///
-/// - Colors follow [`console_colors`]: the `--color` choice that the application
-///   records with [`console_colors::set_color_choice`], then variables such as
-///   `NO_COLOR` and `FORCE_COLOR`, then the terminal.
+/// - Colors follow [`console_colors`]: the `--color` or `--no-color` choice that
+///   the application records with [`console_colors::set_color_choice`], then
+///   variables such as `NO_COLOR` and `FORCE_COLOR`, then the terminal.
 ///   [`console::set_colors_enabled_stderr`] has no effect on reports.
 /// - Drawings are Unicode when stderr is redirected. In a terminal, they follow
 ///   the locale, or on Windows the terminal application, as in `miette`.
@@ -133,8 +133,9 @@ impl Builder {
     /// Turn colors on or off for reports, whatever the terminal, the environment
     /// and the recorded choice say.
     ///
-    /// For a `--color` option, prefer [`console_colors::set_color_choice`],
-    /// which the rest of the application follows too.
+    /// For `--color` and `--no-color` options, prefer
+    /// [`console_colors::set_color_choice`], which the rest of the application
+    /// follows too.
     pub fn color(mut self, color: bool) -> Self {
         self.color = Some(color);
         self
