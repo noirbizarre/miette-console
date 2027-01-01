@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0](https://github.com/noirbizarre/miette-console/compare/0.2.0..0.3.0) - 2027-01-01
+
+### 🏗️ Build
+
+- **deps**  🚨 **breaking** Update console-colors to 0.3 ([#26](https://github.com/noirbizarre/miette-console/issues/26)) - ([0a88b9c](https://github.com/noirbizarre/miette-console/commit/0a88b9c33384ad3b7fc0201e09a1fdb00c113b45))
+
 ## [0.2.0](https://github.com/noirbizarre/miette-console/compare/0.1.0..0.2.0) - 2026-12-31
 
 ### 💫 Features
